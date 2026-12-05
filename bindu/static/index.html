@@ -10,7 +10,7 @@
     :root { --bg:#161715; --fg:#e8e8e2; --mut:#9a9a92; --line:#2e2f2b; --acc:#5fcdb8; --panel:#1e1f1c; --err:#ff8a8a; }
   }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; height:100vh; display:flex; flex-direction:column; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, -apple-system, sans-serif; height:100vh; display:flex; flex-direction:column; }
   header { display:flex; gap:8px; padding:8px 12px; border-bottom:1px solid var(--line); align-items:center; flex-wrap:wrap; }
   header .brand { font-weight:bold; color:var(--acc); margin-right:4px; }
   input, select, button { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:4px 8px; }
@@ -30,7 +30,7 @@
   section { flex:1; overflow:auto; padding:12px 16px; }
   #status { color:var(--mut); margin-bottom:8px; min-height:1.5em; }
   #status.err { color:var(--err); }
-  #page { white-space:pre-wrap; word-break:break-word; }
+  #page { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:14px; white-space:pre-wrap; word-break:break-word; }
   .mu-h { font-weight:bold; margin-top:.6em; }
   .mu-h1 { font-size:1.25em; border-bottom:1px solid var(--line); }
   .mu-h2 { font-size:1.1em; }
@@ -41,17 +41,39 @@
   .tab.on { border-color:var(--acc); color:var(--acc); }
   #bbar { display:contents; }
   #chatview { flex:1; display:flex; min-height:0; }
-  aside .addr { word-break:break-all; font-size:12px; margin-bottom:4px; }
+  aside .addr { word-break:break-all; font:12px ui-monospace,Menlo,monospace; color:var(--mut); margin-bottom:4px; }
   aside .row { display:flex; gap:4px; margin:4px 0 10px; }
   aside .row input { flex:1; min-width:0; }
-  .conv b { color:var(--acc); }
+  .chead { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .chead h1 { font-size:20px; margin:0; }
+  #chatview aside h2 { margin-top:14px; text-transform:none; letter-spacing:0; font-size:13px; }
+  .item { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0; background:none; padding:8px 6px; border-radius:10px; }
+  .item:hover, .item.on { background:var(--bg); }
+  .av { width:40px; height:40px; flex:none; border-radius:50%; background:var(--acc); color:var(--bg); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; }
+  .item .mid { flex:1; min-width:0; }
+  .item .mid span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .item .name { font-weight:600; }
+  .item .sub, .item .when { color:var(--mut); font-size:13px; }
+  .item .when { flex:none; text-align:right; }
+  .unread { display:inline-block; min-width:22px; padding:0 6px; border-radius:11px; background:var(--acc); color:var(--bg); font-size:12px; font-weight:700; text-align:center; }
+  .mine { margin-top:18px; padding-top:10px; border-top:1px solid var(--line); }
+  #lstatus { color:var(--mut); font-size:13px; }
+  #lstatus.err { color:var(--err); }
+  #thead { display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line); }
+  #thead h2 { margin:0; font-size:16px; }
+  #thead small { color:var(--mut); font:12px ui-monospace,Menlo,monospace; }
+  #cback { display:none; }
+  #tabs { display:contents; }
+  #chatview > aside { width:310px; flex:none; }
   .thread { display:flex; flex-direction:column; padding:0; }
-  #cstatus { color:var(--mut); padding:8px 16px 0; min-height:2em; }
+  #cstatus { color:var(--mut); padding:8px 16px 0; }
+  #cstatus:empty { display:none; }
   #cstatus.err { color:var(--err); }
   #msgs { flex:1; overflow:auto; padding:8px 16px; display:flex; flex-direction:column; gap:6px; }
-  .msg { max-width:80%; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); white-space:pre-wrap; word-break:break-word; }
+  .msg { max-width:80%; padding:8px 12px; border:1px solid var(--line); border-radius:14px; background:var(--panel); white-space:pre-wrap; word-break:break-word; }
   .msg { align-self:flex-start; }
   .msg.out { align-self:flex-end; border-color:var(--acc); }
+  .msg:first-child { margin-top:auto; }
   .msg small a { color:var(--mut); text-decoration:none; }
   .msg small a:hover { color:var(--acc); }
   .msg small { display:block; color:var(--mut); }
@@ -115,6 +137,31 @@
     main { flex-direction:column; }
     aside { width:auto; max-height:38vh; flex:none; border-right:0; border-bottom:1px solid var(--line); }
     section { min-height:0; padding:10px 12px; }
+    /* Bereiche als feste Leiste unten */
+    body { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
+    #tabs { display:flex; gap:6px; position:fixed; left:0; right:0; bottom:0; z-index:10; background:var(--bg); border-top:1px solid var(--line); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
+    #tabs .tab { flex:1; min-height:48px; border:0; background:none; border-radius:10px; }
+    #tabs .tab.on { background:var(--panel); font-weight:700; }
+    /* Kopfzeile im Chat ausblenden; die Leiste unten steckt darin und muss sichtbar bleiben */
+    body.inchat header { display:contents; }
+    body.inchat header > :not(#tabs) { display:none; }
+    /* Chat: entweder die Liste oder die Unterhaltung, nie beides */
+    #chatview > aside { flex:1; max-height:none; overflow:auto; border:0; background:var(--bg); padding:12px; }
+    #chatview > section { display:none; }
+    body.inthread #chatview > aside { display:none; }
+    body.inthread #chatview > section { display:flex; flex:1; padding:0; }
+    body.inthread #tabs { display:none; }
+    body.inthread { padding-bottom:env(safe-area-inset-bottom); }
+    .chead h1 { font-size:26px; }
+    .item { min-height:64px; border-radius:0; border-bottom:1px solid var(--line); }
+    .item.on { background:none; }
+    .av { width:48px; height:48px; }
+    #cback { display:block; min-width:44px; }
+    #thead { padding:8px 10px; }
+    #compose { padding:8px 10px; }
+    #text { min-width:0; border-radius:20px; }
+    #send { border-radius:20px; }
+    .msg small a { display:inline-block; padding:6px 8px; }
     /* Browser und Nodes: die ganze Ansicht scrollt als eine Seite (Liste oben, Inhalt darunter), nichts bleibt fest reserviert */
     #browserview, #nodeview { overflow-y:auto; overflow-x:hidden; }
     #browserview > aside, #nodeview > aside { max-height:none; overflow:visible; }
@@ -154,9 +201,11 @@
 <body>
 <header>
   <span class="brand" id="brand">bindu</span>
-  <button id="tab-browser" class="tab on">Browser</button>
-  <button id="tab-chat" class="tab" hidden>Chat</button>
-  <button id="tab-nodes" class="tab" hidden>Nodes</button>
+  <nav id="tabs" aria-label="Bereiche">
+    <button id="tab-chat" class="tab" hidden>Chat</button>
+    <button id="tab-browser" class="tab on">Browser</button>
+    <button id="tab-nodes" class="tab" hidden>Nodes</button>
+  </nav>
   <span id="bbar">
     <button id="back" title="Zurück" disabled>←</button>
     <button id="fwd" title="Vor" disabled>→</button>
@@ -178,21 +227,28 @@
 </main>
 <main id="chatview" hidden>
   <aside>
-    <h2>Meine Adresse</h2>
-    <div id="myaddr" class="addr"></div>
-    <div class="row"><button id="copyaddr">Kopieren</button><button id="announce" title="Adresse im Netz bekanntgeben">Announce</button></div>
-    <h2>Konversationen</h2>
+    <div class="chead"><h1>Chat</h1><button id="newchat" class="primary">Neu</button></div>
+    <div id="newbox" class="row" hidden><input id="newpeer" aria-label="LXMF-Adresse" placeholder="LXMF-Adresse (32 Hex)" spellcheck="false" autocomplete="off"><button id="startchat">Öffnen</button></div>
     <div id="convs"></div>
-    <div class="row"><input id="newpeer" placeholder="LXMF-Adresse (32 Hex)" spellcheck="false" autocomplete="off"><button id="startchat">Neu</button></div>
-    <h2>Gehörte Adressen</h2>
+    <h2>Kürzlich gehört</h2>
     <div id="contacts"></div>
+    <div class="mine">
+      <h2>Meine Adresse</h2>
+      <div id="myaddr" class="addr"></div>
+      <div class="row"><button id="copyaddr">Kopieren</button><button id="announce" title="Adresse im Netz bekanntgeben">Announce</button></div>
+      <div id="lstatus" role="status"></div>
+    </div>
   </aside>
   <section class="thread">
-    <div id="cstatus">Konversation links wählen oder neue Adresse eingeben.</div>
+    <div id="thead" hidden>
+      <button id="cback" aria-label="Zurück zur Liste">←</button>
+      <div><h2 id="tname"></h2><small id="taddr"></small></div>
+    </div>
+    <div id="cstatus" role="status">Konversation links wählen oder neue Adresse eingeben.</div>
     <div id="msgs"></div>
     <form id="compose" hidden>
-      <textarea id="text" rows="2" placeholder="Nachricht (Enter = senden, Shift+Enter = Zeilenumbruch)"></textarea>
-      <button id="send" type="submit">Senden</button>
+      <textarea id="text" rows="2" aria-label="Nachricht" placeholder="Nachricht"></textarea>
+      <button id="send" type="submit" class="primary">Senden</button>
     </form>
   </section>
 </main>
@@ -397,6 +453,8 @@
     $("tab-browser").className = "tab" + (chat || nodes ? "" : " on");
     $("tab-chat").className = "tab" + (chat ? " on" : "");
     $("tab-nodes").className = "tab" + (nodes ? " on" : "");
+    document.body.classList.toggle("inchat", chat);
+    document.body.classList.toggle("inthread", chat && !!peer);
     if (chat) { refreshChat(); if (peer) loadThread(); }
     if (nodes) refreshNodes();
   }
@@ -407,7 +465,33 @@
 
   function cstatus(msg, isErr) { var el = $("cstatus"); el.textContent = msg || ""; el.className = isErr ? "err" : ""; }
   function label(name, hash) { return (name ? name + " " : "") + "(" + hash.slice(0, 8) + "…)"; }
-  function fmtTime(ts) { return ts ? new Date(ts * 1000).toLocaleString() : ""; }
+  function lstatus(msg, isErr) { var el = $("lstatus"); el.textContent = msg || ""; el.className = isErr ? "err" : ""; }
+  function fmtTime(ts) {
+    if (!ts) return "";
+    var d = new Date(ts * 1000), t = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + " " + t;
+  }
+  function fmtAge(ts) {
+    if (!ts) return "";
+    var s = Math.max(0, Date.now() / 1000 - ts);
+    if (s < 60) return "gerade";
+    if (s < 3600) return "vor " + Math.floor(s / 60) + " min";
+    if (s < 86400) return "vor " + Math.floor(s / 3600) + " h";
+    return "vor " + Math.floor(s / 86400) + " T";
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  // Ein Listeneintrag: Kürzel, Name mit zweiter Zeile, rechts Zeit und Zähler. Alles als Text, nie als HTML.
+  function item(hash, name, sub, when, unread) {
+    var title = name || hash.slice(0, 8) + "…";
+    var b = el("button", "item" + (hash === peer ? " on" : ""));
+    b.appendChild(el("span", "av", title.replace(/[^0-9A-Za-zÄÖÜäöüß]/g, "").slice(0, 2).toUpperCase() || "?"));
+    var mid = el("span", "mid"); mid.appendChild(el("span", "name", title)); mid.appendChild(el("span", "sub", sub)); b.appendChild(mid);
+    var right = el("span", "when", when);
+    if (unread) { right.appendChild(el("br")); right.appendChild(el("span", "unread", String(unread))); }
+    b.appendChild(right);
+    b.onclick = function () { openChat(hash); };
+    return b;
+  }
 
   function refreshChat() {
     api("/api/chat").then(function (s) {
@@ -416,31 +500,22 @@
       $("tab-chat").textContent = s.unread ? "Chat (" + s.unread + ")" : "Chat";
       $("myaddr").textContent = s.address + "  (" + s.name + ")";
       $("myaddr").setAttribute("data-addr", s.address);
-      var sig = JSON.stringify([s.address, s.name, s.unread, s.conversations, s.contacts]);
+      var minute = Math.floor(Date.now() / 60000);  // Altersangaben "vor … min" einmal je Minute erneuern
+      var sig = JSON.stringify([peer, minute, s.address, s.name, s.unread, s.conversations, s.contacts]);
       if (sig === chatSig) return;  // nichts Neues: Listen nicht neu aufbauen, sonst geht eine Markierung verloren
       chatSig = sig;
       var box = $("convs"); box.innerHTML = "";
+      var known = {};
       s.conversations.forEach(function (c) {
-        var b = document.createElement("button"); b.className = "node conv";
-        var t = document.createElement(c.unread ? "b" : "span");
-        t.textContent = label(c.name, c.peer) + (c.unread ? "  +" + c.unread : "");
-        var small = document.createElement("small");
-        small.textContent = (c.last_out ? "du: " : "") + c.preview;
-        b.appendChild(t); b.appendChild(small);
-        b.onclick = function () { openChat(c.peer); };
-        box.appendChild(b);
+        known[c.peer] = true;
+        box.appendChild(item(c.peer, c.name, (c.last_out ? "Du: " : "") + c.preview, fmtTime(c.last_ts), c.unread));
       });
       if (!s.conversations.length) box.textContent = "noch keine Nachrichten";
       var cb = $("contacts"); cb.innerHTML = "";
       s.contacts.forEach(function (c) {
-        var b = document.createElement("button"); b.className = "node";
-        b.textContent = c.name || "(ohne Name)";
-        var small = document.createElement("small"); small.textContent = c.hash.slice(0, 16) + "…";
-        b.appendChild(small);
-        b.onclick = function () { openChat(c.hash); };
-        cb.appendChild(b);
+        if (!known[c.hash]) cb.appendChild(item(c.hash, c.name, c.hash.slice(0, 16) + "…", fmtAge(c.last), 0));
       });
-      if (!s.contacts.length) cb.textContent = "noch keine Announces gehört";
+      if (!cb.firstChild) cb.textContent = "noch keine weiteren Announces gehört";
     }).catch(function () {});
   }
 
@@ -465,7 +540,7 @@
         small.appendChild(re);
       }
       var del = document.createElement("a"); del.href = "#"; del.textContent = " ×"; del.title = "Nachricht löschen";
-      del.onclick = function (e) { e.preventDefault(); api("/api/chat/delete", { id: m.id }).then(loadThread); };
+      del.onclick = function (e) { e.preventDefault(); if (!confirm("Nachricht löschen?")) return; api("/api/chat/delete", { id: m.id }).then(loadThread); };
       small.appendChild(del);
       d.appendChild(small);
       box.appendChild(d);
@@ -479,18 +554,39 @@
     api("/api/chat/open", { peer: peer }).then(function (res) {
       if (!res.ok) { cstatus(res.error, true); return; }
       if (res.peer !== peer) return;
-      cstatus(label(res.name, res.peer));
+      setTitle(res.name, res.peer);
       renderThread(res);
     }).catch(function (e) { cstatus("Verbindung zur App verloren: " + e, true); });
   }
 
-  function openChat(p) {
-    if (!HASH.test(p)) { cstatus("LXMF-Adresse muss aus 32 Hex-Zeichen bestehen", true); return; }
-    peer = p.toLowerCase(); lastCount = -1; threadSig = "";
-    $("compose").hidden = false; $("msgs").innerHTML = "";
-    cstatus(label("", peer));
-    loadThread(); refreshChat(); $("text").focus();
+  function setTitle(name, hash) {
+    $("tname").textContent = name || hash.slice(0, 8) + "…";
+    $("taddr").textContent = hash.slice(0, 16) + "…";
   }
+
+  function isNarrow() { return window.matchMedia("(max-width:700px)").matches; }
+
+  function openChat(p) {
+    if (!HASH.test(p)) { lstatus("LXMF-Adresse muss aus 32 Hex-Zeichen bestehen", true); return; }
+    peer = p.toLowerCase(); lastCount = -1; threadSig = "";
+    $("compose").hidden = false; $("thead").hidden = false; $("msgs").innerHTML = ""; $("newbox").hidden = true;
+    setTitle("", peer); cstatus(""); lstatus("");
+    document.body.classList.add("inthread");
+    // Eigener Verlaufseintrag, damit auch die Zurück-Geste des Handys zur Liste führt
+    if (!(history.state && history.state.thread)) history.pushState({ thread: true }, "");
+    loadThread(); refreshChat();
+    if (!isNarrow()) $("text").focus();  // am Handy nicht ungefragt die Tastatur öffnen
+  }
+
+  function closeThread() {
+    peer = ""; threadSig = ""; $("msgs").innerHTML = ""; $("compose").hidden = true; $("thead").hidden = true;
+    cstatus("Konversation links wählen oder neue Adresse eingeben.");
+    document.body.classList.remove("inthread");
+    refreshChat();
+  }
+  $("cback").onclick = function () { if (history.state && history.state.thread) history.back(); else closeThread(); };
+  window.addEventListener("popstate", function () { if (peer) closeThread(); });
+  $("newchat").onclick = function () { $("newbox").hidden = !$("newbox").hidden; if (!$("newbox").hidden) $("newpeer").focus(); };
 
   function sendText(text, done) {
     if (!peer || !text.trim()) return;
@@ -498,6 +594,7 @@
     api("/api/chat/send", { peer: peer, content: text }).then(function (res) {
       if (!res.ok) { cstatus(res.error, true); return; }
       if (done) done();
+      cstatus("");
       loadThread(); refreshChat();
     }).catch(function (e) { cstatus("Verbindung zur App verloren: " + e, true); });
   }
@@ -517,12 +614,12 @@
   $("startchat").onclick = function () { var v = $("newpeer").value.trim().toLowerCase(); if (v) { openChat(v); $("newpeer").value = ""; } };
   $("newpeer").onkeydown = function (e) { if (e.key === "Enter") $("startchat").onclick(); };
   $("announce").onclick = function () {
-    api("/api/chat/announce", {}).then(function (r) { cstatus(r.ok ? "Adresse bekanntgegeben." : r.error, !r.ok); });
+    api("/api/chat/announce", {}).then(function (r) { lstatus(r.ok ? "Adresse bekanntgegeben." : r.error, !r.ok); });
   };
   $("copyaddr").onclick = function () {
     var a = $("myaddr").getAttribute("data-addr") || "";
-    if (navigator.clipboard) navigator.clipboard.writeText(a).then(function () { cstatus("Adresse kopiert."); },
-      function () { cstatus("Kopieren nicht erlaubt – Adresse von Hand markieren.", true); });
+    if (navigator.clipboard) navigator.clipboard.writeText(a).then(function () { lstatus("Adresse kopiert."); },
+      function () { lstatus("Kopieren nicht erlaubt – Adresse von Hand markieren.", true); });
   };
 
   setInterval(function () {
