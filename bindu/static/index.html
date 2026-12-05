@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bindupāla – Jālakam</title>
 <style>
-  :root { --bg:#fafaf8; --fg:#1d1d1b; --mut:#6b6b66; --line:#d9d9d2; --acc:#0b6b5c; --panel:#f1f1ec; --err:#a4262c; }
+  :root { --bg:#fafaf8; --fg:#1d1d1b; --mut:#6b6b66; --line:#d9d9d2; --acc:#0b6b5c; --panel:#f1f1ec; --err:#a4262c; --warn:#8a4b12; --pend:#fbf3ea; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#161715; --fg:#e8e8e2; --mut:#9a9a92; --line:#2e2f2b; --acc:#5fcdb8; --panel:#1e1f1c; --err:#ff8a8a; }
+    :root { --bg:#161715; --fg:#e8e8e2; --mut:#9a9a92; --line:#2e2f2b; --acc:#5fcdb8; --panel:#1e1f1c; --err:#ff8a8a; --warn:#f0a868; --pend:#33261a; }
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, -apple-system, sans-serif; height:100vh; display:flex; flex-direction:column; }
@@ -20,13 +20,6 @@
   main { flex:1; display:flex; min-height:0; }
   aside { width:240px; border-right:1px solid var(--line); overflow:auto; padding:8px; background:var(--panel); }
   aside h2 { font-size:12px; text-transform:uppercase; color:var(--mut); margin:0 0 6px; letter-spacing:.05em; }
-  .node { display:block; width:100%; text-align:left; border:0; background:none; padding:4px 6px; border-radius:4px; }
-  .node:hover { background:var(--bg); }
-  .node small { display:block; color:var(--mut); }
-  .nrow { display:flex; align-items:center; }
-  .nrow .node { flex:1; width:auto; }
-  .nodex { border:0; background:none; color:var(--mut); padding:4px 8px; cursor:pointer; border-radius:4px; }
-  .nodex:hover { color:var(--err); background:var(--bg); }
   section { flex:1; overflow:auto; padding:12px 16px; }
   #status { color:var(--mut); margin-bottom:8px; min-height:1.5em; }
   #status.err { color:var(--err); }
@@ -84,117 +77,139 @@
   button.primary { background:var(--acc); color:var(--bg); border-color:var(--acc); font-weight:bold; }
   button.primary:hover { filter:brightness(1.1); }
   button.primary:disabled { filter:none; }
+  .narrow { display:none; }
+  #browserview > aside, #nodeview > aside { width:280px; flex:none; }
+  #browserview aside h2, #nodeview aside h2 { text-transform:none; letter-spacing:0; font-size:13px; }
+  .menuwrap { position:relative; }
+  .menu { position:absolute; right:0; top:100%; z-index:20; min-width:240px; display:flex; flex-direction:column; gap:4px; padding:8px; background:var(--bg); border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+  .menu button { text-align:left; border:0; background:none; padding:8px 10px; }
+  .menu button:hover { background:var(--panel); }
+  .menu .danger { color:var(--err); }
+  #btitle, #bmore, #blist { display:none; }
+  #bmenu { display:contents; }
+  #naddbox { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+  .mine select { width:100%; }
+  .empty { color:var(--mut); padding:24px 16px; }
+  #ndetail { flex:1; display:flex; flex-direction:column; min-height:0; }
+  .dhead { display:flex; align-items:center; gap:10px; padding:10px 16px; }
+  .dhead .grow { flex:1; min-width:0; }
+  .dhead h2 { margin:0; font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dhead small { color:var(--mut); }
+  #nmode { display:flex; gap:4px; padding:0 12px; border-bottom:1px solid var(--line); }
+  #nmode button { border:0; border-bottom:3px solid transparent; border-radius:0; background:none; color:var(--mut); padding:8px 16px; }
+  #nmode button.on { border-bottom-color:var(--acc); color:var(--fg); font-weight:600; }
+  #nstatus { color:var(--mut); padding:8px 16px 0; font-size:13px; max-height:30vh; overflow:auto; }
+  #nstatus:empty { display:none; }
+  #nstatus.err { color:var(--err); }
+  #nbanner { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 16px 0; padding:6px 10px; border:1px solid var(--err); color:var(--err); border-radius:8px; }
+  #nbody { flex:1; overflow:auto; padding:12px 16px; }
+  #nbody .row { display:flex; gap:6px; margin-bottom:8px; }
+  #plog { display:flex; flex-direction:column; height:100%; }
+  #nlog { flex:1; min-height:200px; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font:12px/1.45 ui-monospace,Menlo,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+  #nlog .e { color:var(--err); } #nlog .t { color:var(--mut); }
+  details { margin-top:12px; color:var(--mut); font-size:13px; }
+  #ninfo { overflow-wrap:anywhere; padding-top:6px; }
   .dot { width:8px; height:8px; border-radius:50%; background:var(--line); flex:none; }
   .dot.ok { background:var(--acc); } .dot.bad { background:var(--err); }
-  .gsec { border:1px solid var(--line); border-radius:4px; background:var(--panel); margin:10px 0; }
-  .gsec h3 { margin:0; padding:6px 10px; font-size:14px; border-bottom:1px solid var(--line); }
-  .gsec .gb { padding:6px 10px; font-size:13px; overflow-x:auto; }
-  .gsec table { border-collapse:collapse; width:100%; }
-  .gsec th, .gsec td { text-align:left; padding:2px 10px 2px 0; white-space:nowrap; }
-  .gsec th { color:var(--mut); font-weight:normal; }
-  .gsec .bad { color:var(--err); } .gsec .ok { color:var(--acc); }
-  .gsec .mut { color:var(--mut); }
-  #fsum { display:flex; gap:12px; flex-wrap:wrap; }
-  #nstatus { color:var(--mut); min-height:1.5em; margin-bottom:6px; }
-  #nstatus.err { color:var(--err); }
-  #nlogbar { display:flex; gap:8px; align-items:center; margin:14px 0 4px; color:var(--mut); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
-  #nlog { height:240px; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:4px 8px; font:12px/1.45 ui-monospace,Menlo,monospace; white-space:pre-wrap; word-break:break-all; }
-  #nlog .e { color:var(--err); } #nlog .t { color:var(--mut); }
-  #nbanner { background:var(--panel); border:1px solid var(--err); color:var(--err); padding:4px 8px; border-radius:4px; margin-bottom:8px; }
-  #nsnav { display:flex; gap:4px; flex-wrap:wrap; margin:8px 0; }
-  #nsnav button.on { border-color:var(--acc); color:var(--acc); }
-  table.fields { border-collapse:collapse; table-layout:fixed; width:100%; }
-  table.fields td { padding:4px 12px 4px 0; border-bottom:1px solid var(--line); vertical-align:top; }
-  table.fields td.fn { width:26em; }
-  table.fields td.fn .badge { white-space:nowrap; }
-  table.fields td.fi { width:30em; }
-  table.fields td.fh { color:var(--mut); font-size:12px; padding-top:6px; word-break:break-word; }
+  #nsnav { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  #nsnav button { border-radius:16px; padding:4px 12px; }
+  #nsnav button.on { border-color:var(--acc); color:var(--acc); font-weight:600; }
+  table.fields { display:block; max-width:760px; }
+  table.fields tbody { display:block; }
+  table.fields tr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,320px); column-gap:16px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+  table.fields td { display:block; padding:0; min-width:0; overflow-wrap:anywhere; }
+  table.fields td.fh { grid-column:2; color:var(--mut); font-size:12px; padding-top:3px; }
+  table.fields td.fh:empty { display:none; }
   table.fields textarea { white-space:pre; overflow-x:auto; }
-  table.fields input[type=text], table.fields input[type=number], table.fields input[type=password], table.fields textarea, table.fields select { width:100%; max-width:100%; font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:2px 6px; }
-  table.fields input[type=checkbox] { margin-top:5px; }
-  tr.chg td.fn::before { content:"\25CF  "; color:var(--acc); }
-  .badge { font-size:11px; color:var(--mut); border:1px solid var(--line); border-radius:3px; padding:0 4px; margin-left:4px; }
-  .badge.warn { color:var(--err); border-color:var(--err); }
-  tr.draft td.fn { color:var(--acc); }
+  table.fields input[type=text], table.fields input[type=number], table.fields input[type=password], table.fields textarea, table.fields select { width:100%; font:inherit; color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
+  table.fields input[type=checkbox] { width:20px; height:20px; }
+  tr.chg td.fn::after { content:" geändert"; color:var(--warn); font-weight:600; font-size:13px; }
+  tr.chg td.fi input, tr.chg td.fi select, tr.chg td.fi textarea { border:2px solid var(--warn) !important; }
+  tr.draft td.fn { color:var(--warn); }
   tr.dangerrow td.fn { color:var(--err); }
-  .nbar { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 0; padding:8px 0; position:sticky; bottom:0; background:var(--bg); border-top:1px solid var(--line); }
-  #nreboot { margin-left:auto; }
-  @media (max-width:1100px) { table.fields { table-layout:auto; } table.fields td.fn { width:auto; } table.fields td.fi { width:auto; } table.fields td.fh { display:none; } #nreboot { margin-left:0; } }
+  .badge { font-size:11px; color:var(--mut); border:1px solid var(--line); border-radius:3px; padding:0 4px; margin-left:4px; white-space:nowrap; }
+  .badge.warn { color:var(--err); border-color:var(--err); }
+  .nbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px 16px; background:var(--pend); border-top:1px solid var(--line); }
+  #npending { margin-right:auto; font-weight:600; }
   .danger { border-color:var(--err); color:var(--err); }
-  #nmode { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
-  #nmode button.on { border-color:var(--acc); color:var(--acc); }
+  dialog { width:min(520px, 94vw); max-height:85vh; overflow:auto; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  dialog::backdrop { background:rgba(0,0,0,.5); }
+  dialog h2 { margin:0 0 8px; font-size:18px; }
+  #rlist div { padding:6px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  #rlist b { display:block; font-weight:600; }
+  #rnote { color:var(--mut); font-size:13px; }
+  dialog .acts { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
   .sstamp { color:var(--mut); font-size:12px; margin:0 0 4px; }
   .sgrp { margin:0 0 18px; }
   .sgrp > h3 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--acc); margin:12px 0 4px; border-bottom:1px solid var(--line); }
   .sgrp h4 { font-size:12px; color:var(--mut); margin:10px 0 2px; font-weight:normal; }
   .sgrp h5 { font-size:12px; color:var(--mut); margin:8px 0 2px 12px; font-weight:normal; font-style:italic; }
   table.sfields { border-collapse:collapse; width:100%; max-width:46em; }
-  table.sfields td { padding:2px 8px 2px 0; border-bottom:1px solid var(--line); vertical-align:top; }
-  table.sfields td.fn { color:var(--mut); white-space:nowrap; width:40%; }
+  table.sfields td { padding:4px 8px 4px 0; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+  table.sfields td.fn { color:var(--mut); width:45%; }
   table.sfields td.fv small { color:var(--mut); margin-left:6px; }
   @media (max-width:700px) {
     body { height:100dvh; }
     main { flex-direction:column; }
-    aside { width:auto; max-height:38vh; flex:none; border-right:0; border-bottom:1px solid var(--line); }
     section { min-height:0; padding:10px 12px; }
+    .narrow { display:inline-block; }
+    .brand { display:none; }
     /* Bereiche als feste Leiste unten */
     body { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
     #tabs { display:flex; gap:6px; position:fixed; left:0; right:0; bottom:0; z-index:10; background:var(--bg); border-top:1px solid var(--line); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
     #tabs .tab { flex:1; min-height:48px; border:0; background:none; border-radius:10px; }
     #tabs .tab.on { background:var(--panel); font-weight:700; }
-    /* Kopfzeile im Chat ausblenden; die Leiste unten steckt darin und muss sichtbar bleiben */
-    body.inchat header { display:contents; }
-    body.inchat header > :not(#tabs) { display:none; }
-    /* Chat: entweder die Liste oder die Unterhaltung, nie beides */
-    #chatview > aside { flex:1; max-height:none; overflow:auto; border:0; background:var(--bg); padding:12px; }
-    #chatview > section { display:none; }
-    body.inthread #chatview > aside { display:none; }
-    body.inthread #chatview > section { display:flex; flex:1; padding:0; }
-    body.inthread #tabs { display:none; }
-    body.inthread { padding-bottom:env(safe-area-inset-bottom); }
+    /* Kopfzeile in Chat und Nodes ausblenden; die Leiste unten steckt darin und muss sichtbar bleiben */
+    body.inchat header, body.innodes header { display:contents; }
+    body.inchat header > :not(#tabs), body.innodes header > :not(#tabs) { display:none; }
+    /* Überall: entweder die Liste oder der Inhalt, nie beides */
+    #browserview > aside, #chatview > aside, #nodeview > aside { flex:1; width:auto; max-height:none; overflow:auto; border:0; background:var(--bg); padding:12px; }
+    #browserview > section, #chatview > section, #nodeview > section { display:none; }
+    body.inpage #browserview > aside, body.inthread #chatview > aside, body.innode #nodeview > aside { display:none; }
+    body.inpage #browserview > section { display:block; flex:1; }
+    body.inthread #chatview > section, body.innode #nodeview > section { display:flex; flex:1; padding:0; }
+    body.inthread #tabs, body.innode #tabs { display:none; }
+    body.inthread, body.innode { padding-bottom:env(safe-area-inset-bottom); }
+    /* Browser-Kopf: Zurück, Titel, Menü */
+    header { position:relative; }
+    #bbar { display:flex; flex:1; min-width:0; gap:8px; align-items:center; }
+    body:not(.inpage) #back { display:none; }
+    #btitle { display:block; flex:1; min-width:0; text-align:left; border:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+    #bmore { display:block; min-width:44px; }
+    #bmenu { display:none; }
+    #bmenu.open { display:flex; flex-direction:column; gap:8px; position:absolute; top:100%; left:0; right:0; z-index:20; padding:12px; background:var(--bg); border-bottom:1px solid var(--line); box-shadow:0 8px 24px rgba(0,0,0,.25); }
+    body.inpage #blist { display:block; }
+    #addr { flex:none; width:100%; }
+    #back { min-width:44px; }
     .chead h1 { font-size:26px; }
     .item { min-height:64px; border-radius:0; border-bottom:1px solid var(--line); }
     .item.on { background:none; }
     .av { width:48px; height:48px; }
     #cback { display:block; min-width:44px; }
-    #thead { padding:8px 10px; }
+    #nback, #nmore { min-width:44px; }
+    #thead, .dhead { padding:8px 10px; }
+    #nmode { padding:0; }
+    #nmode button { flex:1; min-height:48px; }
+    .menu button { min-height:48px; }
+    #nsnav { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; }
+    #nsnav button { flex:none; }
+    /* Felder einzeln untereinander: Beschriftung über dem Feld, das Feld nutzt die ganze Breite */
+    table.fields tr { grid-template-columns:minmax(0,1fr); row-gap:4px; }
+    table.fields td.fh { grid-column:1; }
+    table.fields tr:has(input[type=checkbox]) { grid-template-columns:minmax(0,1fr) auto; }
+    table.fields tr:has(input[type=checkbox]) td.fh { grid-column:1 / -1; }
+    .nbar #npending { flex:1 1 100%; }
+    #napply { flex:1; }
     #compose { padding:8px 10px; }
     #text { min-width:0; border-radius:20px; }
     #send { border-radius:20px; }
     .msg small a { display:inline-block; padding:6px 8px; }
-    /* Browser und Nodes: die ganze Ansicht scrollt als eine Seite (Liste oben, Inhalt darunter), nichts bleibt fest reserviert */
-    #browserview, #nodeview { overflow-y:auto; overflow-x:hidden; }
-    #browserview > aside, #nodeview > aside { max-height:none; overflow:visible; }
-    #browserview > section, #nodeview > section { flex:none; overflow:visible; }
     /* iOS zoomt beim Antippen eines Feldes mit weniger als 16 px Schrift in die Seite hinein */
     input, select, textarea, table.fields input[type=text], table.fields input[type=number], table.fields input[type=password],
     table.fields textarea, table.fields select { font-size:16px; }
     /* Daumen-taugliche Trefferflächen (Apple: mindestens 44 pt) */
     button, select, input:not([type=checkbox]) { min-height:44px; }
-    input[type=checkbox] { width:24px; height:24px; }
-    .nodex { min-width:44px; }
-    /* Die Aktionsleiste klebt nicht mehr am unteren Rand, sonst verdeckt sie auf dem kleinen Schirm die Felder */
-    .nbar { position:static; }
-    .nbar button { flex:1 1 45%; }
-    /* Nodes auf dem Handy: Status und Protokoll stehen oben, der Status bleibt beim Scrollen sichtbar, die Felder folgen darunter */
-    #nodeview > section { display:flex; flex-direction:column; }
-    #nstatus { order:1; position:sticky; top:0; z-index:3; background:var(--bg); padding:6px 0; margin-bottom:6px; border-bottom:1px solid var(--line); }
-    #nbanner { order:2; }
-    #nlogbar { order:3; margin:4px 0; }
-    #nlog { order:4; height:24vh; min-height:96px; margin-bottom:10px; word-break:normal; overflow-wrap:anywhere; }
-    /* Felder mit einem Haken: Beschriftung links, Haken rechts in einer Zeile */
-    table.fields tr:has(input[type=checkbox]) { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    table.fields tr:has(input[type=checkbox]) td { flex:none; }
-    table.fields tr:has(input[type=checkbox]) td.fn { flex:1; }
-    #ninfo { order:5; font-size:12px; overflow-wrap:anywhere; }
-    #nmode { order:6; } #nsnav { order:7; } #nfields { order:8; } .nbar { order:9; }
-    /* Namespace-Auswahl als eine Zeile zum Wischen statt einer langen Spalte */
-    #nsnav { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; }
-    #nsnav button { flex:none; }
-    /* Felder einzeln untereinander: Beschriftung über dem Feld, das Feld nutzt die ganze Breite */
-    table.fields, table.fields tbody, table.fields tr, table.fields td { display:block; width:auto; }
-    table.fields tr { padding:6px 0; border-bottom:1px solid var(--line); }
-    table.fields td { border:0; padding:2px 0; }
+    input[type=checkbox], table.fields input[type=checkbox] { width:24px; height:24px; }
   }
 </style>
 </head>
@@ -207,12 +222,18 @@
     <button id="tab-nodes" class="tab" hidden>Nodes</button>
   </nav>
   <span id="bbar">
-    <button id="back" title="Zurück" disabled>←</button>
-    <button id="fwd" title="Vor" disabled>→</button>
-    <input id="addr" placeholder="Node-Hash oder hash:/page/index.mu" spellcheck="false" autocomplete="off">
-    <button id="go">Laden</button>
-    <select id="ident" title="Identity für die Anmeldung beim Node"></select>
-    <button id="newid" title="Neue Identity anlegen">+ Identity</button>
+    <button id="back" title="Zurück" aria-label="Zurück" disabled>←</button>
+    <button id="btitle">Adresse eingeben …</button>
+    <button id="bmore" aria-label="Mehr: Adresse, Vor, Neu laden, Identity" aria-expanded="false">⋯</button>
+    <span id="bmenu">
+      <button id="blist">Alle Nodes</button>
+      <button id="fwd" title="Vor" disabled>→<span class="narrow">&nbsp;Vor</span></button>
+      <input id="addr" aria-label="Adresse" placeholder="Node-Hash oder hash:/page/index.mu" spellcheck="false" autocomplete="off">
+      <button id="go">Laden</button>
+      <button id="reload" disabled>Neu laden</button>
+      <select id="ident" aria-label="Identity" title="Identity für die Anmeldung beim Node"></select>
+      <button id="newid" title="Neue Identity anlegen">+ Identity</button>
+    </span>
   </span>
 </header>
 <main id="browserview">
@@ -221,7 +242,7 @@
     <div id="nodes"></div>
   </aside>
   <section>
-    <div id="status"></div>
+    <div id="status" role="status"></div>
     <div id="page"></div>
   </section>
 </main>
@@ -254,37 +275,75 @@
 </main>
 <main id="nodeview" hidden>
   <aside>
-    <h2>Management-Nodes</h2>
+    <div class="chead"><h1>Nodes</h1><button id="nadd" class="primary">Hinzufügen</button></div>
+    <div id="naddbox" hidden>
+      <input id="ndest" aria-label="Management-Hash" placeholder="Hash rnstransport.remote.management" spellcheck="false" autocomplete="off">
+      <button id="nconnect">Verbinden</button>
+    </div>
     <div id="mnodes"></div>
-    <h2>Verbinden</h2>
-    <div class="row"><input id="ndest" placeholder="Hash rnstransport.remote.management (32 Hex)" spellcheck="false" autocomplete="off"></div>
-    <div class="row"><select id="nident" title="Identity – muss in der Allow-Liste des Nodes stehen"></select></div>
-    <div class="row"><button id="nconnect">Verbinden</button><button id="nping" title="Nur Link und GetInfo: prüft, ob der Node antwortet (kein Schema, kein Zustand)">Test</button></div>
-    <div class="row"><button id="nrefresh" title="Schema über Funk neu vom Node holen (kann einen Node zum Hängen bringen)">Schema neu</button></div>
+    <div class="mine">
+      <h2>Anmelden als</h2>
+      <select id="nident" aria-label="Identity" title="Identity – muss in der Allow-Liste des Nodes stehen"></select>
+    </div>
   </aside>
-  <section>
-    <div id="nstatus">Node links wählen oder Hash eingeben. Über LoRa dauert jede Anfrage Sekunden bis Minuten.</div>
-    <div id="nbanner" hidden>Neustart nötig, damit committete Änderungen wirken.</div>
-    <div id="ninfo"></div>
-    <div id="nmode" hidden>
-      <button data-m="manage" class="on">Verwalten</button>
-      <button data-m="status">Status</button>
-      <button id="nstatrefresh" title="Werte neu vom Node holen" hidden>Aktualisieren</button>
-      <button id="ndisc" title="Management-Link zum Node abbauen (gibt Speicher am Node frei)">Trennen</button>
+  <section class="thread">
+    <div id="nempty" class="empty">Node links wählen oder mit „Hinzufügen“ einen Hash eingeben. Über LoRa dauert jede Anfrage Sekunden bis Minuten.</div>
+    <div id="ndetail" hidden>
+      <div class="dhead">
+        <button id="nback" class="narrow" aria-label="Zurück zur Liste">←</button>
+        <div class="grow"><h2 id="nname"></h2><small id="nsub"></small></div>
+        <div class="menuwrap">
+          <button id="nmore" aria-label="Mehr: Test, Trennen, Neustart, Werksreset" aria-expanded="false">⋯</button>
+          <div id="nmenu" class="menu" hidden>
+            <button id="nreconnect2">Neu verbinden</button>
+            <button id="nping" title="Nur Link und GetInfo: prüft, ob der Node antwortet (kein Schema, kein Zustand)">Test</button>
+            <button id="ndisc" title="Management-Link zum Node abbauen (gibt Speicher am Node frei)">Trennen</button>
+            <button id="nrename">Umbenennen</button>
+            <button id="nforget">Aus Liste entfernen</button>
+            <button id="nrefresh" title="Schema über Funk neu vom Node holen (kann einen Node zum Hängen bringen)">Schema neu holen</button>
+            <button id="nreboot" class="danger">Neustart</button>
+            <button id="nreset" class="danger">Werksreset</button>
+          </div>
+        </div>
+      </div>
+      <div id="nmode">
+        <button data-m="status">Status</button>
+        <button data-m="manage" class="on">Einstellungen</button>
+        <button data-m="log">Protokoll</button>
+      </div>
+      <div id="nstatus" role="status"></div>
+      <div id="nbanner" hidden><span>Neustart nötig, damit übernommene Änderungen wirken.</span><button id="nbreboot">Neu starten</button></div>
+      <div id="nbody">
+        <div id="noffline"><p>Noch keine Daten vom Node.</p><button id="nreconnect" class="primary">Verbinden</button></div>
+        <div id="pstat" hidden>
+          <div class="row"><button id="nstatrefresh" title="Werte neu vom Node holen">Aktualisieren</button></div>
+          <div id="nstat"></div>
+          <details><summary>Details zum Node</summary><div id="ninfo"></div></details>
+        </div>
+        <div id="pmanage" hidden><div id="nsnav"></div><div id="nfields"></div></div>
+        <div id="plog" hidden>
+          <div class="row"><button id="nlogclear">Protokoll leeren</button></div>
+          <div id="nlog" role="log"></div>
+        </div>
+      </div>
+      <div class="nbar" id="nbar" hidden>
+        <span id="npending"></span>
+        <button id="ndiscard">Verwerfen</button>
+        <button id="napply" class="primary">Prüfen und übernehmen</button>
+      </div>
     </div>
-    <div id="nsnav"></div>
-    <div id="nfields"></div>
-    <div class="nbar" id="nbar" hidden>
-      <button id="nsave">Als Entwurf speichern</button>
-      <button id="ncommit">Commit (Namespace)</button>
-      <button id="ndiscard">Entwurf verwerfen</button>
-      <button id="nreboot" class="danger">Neustart</button>
-      <button id="nreset" class="danger">Werksreset</button>
-    </div>
-    <div id="nlogbar"><span>Protokoll</span><button id="nlogtoggle">ausblenden</button><button id="nlogclear">leeren</button></div>
-    <div id="nlog" role="log"></div>
   </section>
 </main>
+<dialog id="review" aria-labelledby="rtitle">
+  <h2 id="rtitle">Änderungen prüfen</h2>
+  <div id="rlist"></div>
+  <p id="rnote"></p>
+  <div class="acts">
+    <button id="ncancel">Abbrechen</button>
+    <button id="nsave">Nur als Entwurf speichern</button>
+    <button id="ncommit" class="primary">Übernehmen</button>
+  </div>
+</dialog>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -292,6 +351,9 @@
   var hist = [];  // Zurück-Stapel (ältestes zuerst)
   var fwd = [];   // Vor-Stapel: Seiten, von denen man zurückgegangen ist
   var HASH = /^[0-9a-f]{32}$/i;
+  var pageOpen = false;  // Handy: Seite statt Node-Liste
+  var loadSeq = 0;       // nur die Antwort auf die jüngste Anfrage zählt
+  var nodeNames = {};
 
   function api(path, body) {
     var opt = body === undefined ? {} : {
@@ -342,21 +404,52 @@
   }
 
   function navButtons() {
-    $("back").disabled = hist.length === 0;
+    $("back").disabled = hist.length === 0 && !(isNarrow() && pageOpen);
     $("fwd").disabled = fwd.length === 0;
+    $("reload").disabled = !cur.node;
+  }
+
+  function pageTitle(node, path) {
+    $("btitle").textContent = node ? (nodeNames[node] || node.slice(0, 8) + "…") + (path === "/page/index.mu" ? "" : "  " + path) : "Adresse eingeben …";
+  }
+
+  function showPage() {
+    pageOpen = true;
+    document.body.classList.add("inpage");
+    if (isNarrow() && !(history.state && history.state.page)) history.pushState({ page: true }, "");
+    navButtons();
+  }
+
+  function closePage() {
+    pageOpen = false; loadSeq++;
+    hist = []; fwd = []; cur = { node: "", path: "" };
+    $("page").innerHTML = ""; $("addr").value = ""; setStatus("");
+    document.body.classList.remove("inpage");
+    pageTitle(""); navButtons();
+  }
+
+  function browserBack() {
+    var p = hist[hist.length - 1];
+    if (p) load(p.node, p.path, null, "back");
+    else if (history.state && history.state.page) history.back();
+    else closePage();
   }
 
   // mode: leer = neue Seite (Vor-Stapel wird geleert), "back" = Zurück, "fwd" = Vor.
   // Der Verlauf ändert sich erst, wenn die Seite wirklich geladen wurde; ein Fehler lässt ihn unberührt.
   function load(node, path, extra, mode) {
     if (!HASH.test(node)) { setStatus("Ungültiger Node-Hash", true); return; }
-    var identity = $("ident").value;
+    var identity = $("ident").value, seq = ++loadSeq;
+    menuClose();
+    if (!pageOpen && node !== cur.node) $("page").innerHTML = "";
+    showPage(); pageTitle(node, path);
     setStatus("Lade " + node.slice(0, 8) + "…" + path + (identity ? "  (als " + identity + ")" : "  (anonym)") + " …");
     var prev = { node: cur.node, path: cur.path };
     api("/api/page", {
       node: node, path: path, identity: identity,
       fields: extra ? extra.fields : {}, vars: extra ? extra.vars : {}
     }).then(function (res) {
+      if (seq !== loadSeq) return;
       if (!res.ok) { setStatus(res.error, true); return; }
       var same = prev.node === node && prev.path === path;
       if (mode === "back") { hist.pop(); if (prev.node) fwd.push(prev); }
@@ -366,23 +459,45 @@
       $("addr").value = node + ":" + path;
       $("page").innerHTML = res.html;
       navButtons();
-      setStatus(node + ":" + path + (identity ? "  ·  " + identity : "  ·  anonym"));
+      // Am Handy steht der Name schon im Kopf; der Hash bleibt im Menü unter der Adresse
+      setStatus(isNarrow() ? (identity ? "als " + identity : "") : node + ":" + path + (identity ? "  ·  " + identity : "  ·  anonym"));
       document.querySelector("section").scrollTop = 0;
-    }).catch(function (e) { setStatus("Verbindung zur App verloren: " + e, true); });
+    }).catch(function (e) { if (seq === loadSeq) setStatus("Verbindung zur App verloren: " + e, true); });
   }
 
   function go() {
     var t = parseTarget($("addr").value);
-    if (!t) { setStatus("Format: 32-stelliger Hash oder hash:/page/index.mu", true); return; }
+    if (!t) { menuClose(); showPage(); setStatus("Format: 32-stelliger Hash oder hash:/page/index.mu", true); return; }
     load(t.node, t.path);
   }
 
+  // Aufklappmenüs: höchstens eines offen, Tippen daneben schließt
+  function menuClose() {
+    $("bmenu").classList.remove("open"); $("nmenu").hidden = true;
+    $("bmore").setAttribute("aria-expanded", "false"); $("nmore").setAttribute("aria-expanded", "false");
+  }
+  function toggleBrowserMenu() {
+    var open = !$("bmenu").classList.contains("open");
+    menuClose();
+    if (open) { $("bmenu").classList.add("open"); $("bmore").setAttribute("aria-expanded", "true"); }
+  }
+  $("bmore").onclick = toggleBrowserMenu;
+  $("btitle").onclick = toggleBrowserMenu;
+  $("nmore").onclick = function () {
+    var open = $("nmenu").hidden;
+    menuClose();
+    if (open) { $("nmenu").hidden = false; $("nmore").setAttribute("aria-expanded", "true"); }
+  };
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("#bmore, #btitle, #bmenu, #nmore, #nmenu")) menuClose();
+    else if (e.target.closest("#nmenu button")) menuClose();
+  });
+
   $("go").onclick = go;
   $("addr").onkeydown = function (e) { if (e.key === "Enter") go(); };
-  $("back").onclick = function () {
-    var p = hist[hist.length - 1];
-    if (p) load(p.node, p.path, null, "back");
-  };
+  $("back").onclick = browserBack;
+  $("reload").onclick = function () { if (cur.node) load(cur.node, cur.path); };
+  $("blist").onclick = function () { menuClose(); if (history.state && history.state.page) { hist = []; history.back(); } else closePage(); };
   $("fwd").onclick = function () {
     var p = fwd[fwd.length - 1];
     if (p) load(p.node, p.path, null, "fwd");
@@ -432,12 +547,9 @@
       sel.value = keep; if (sel.value !== keep) sel.value = "";
       var box = $("nodes"); box.innerHTML = "";
       s.nodes.forEach(function (n) {
-        var b = document.createElement("button"); b.className = "node";
-        b.textContent = n.name || "(ohne Name)";
-        var small = document.createElement("small"); small.textContent = n.hash.slice(0, 16) + "…";
-        b.appendChild(small);
-        b.onclick = function () { load(n.hash, "/page/index.mu"); };
-        box.appendChild(b);
+        if (n.name) nodeNames[n.hash] = n.name;
+        box.appendChild(item(n.hash, n.name, n.last ? "gehört " + fmtAge(n.last) : n.hash.slice(0, 16) + "…", "", 0,
+          function () { load(n.hash, "/page/index.mu"); }, n.hash === cur.node));
       });
       if (!s.nodes.length) box.textContent = "noch keine Announces gehört";
     });
@@ -455,6 +567,12 @@
     $("tab-nodes").className = "tab" + (nodes ? " on" : "");
     document.body.classList.toggle("inchat", chat);
     document.body.classList.toggle("inthread", chat && !!peer);
+    document.body.classList.toggle("innodes", nodes);
+    document.body.classList.toggle("innode", nodes && N.open);
+    document.body.classList.toggle("inbrowser", !chat && !nodes);
+    document.body.classList.toggle("inpage", !chat && !nodes && pageOpen);
+    menuClose();
+    if (!chat && !nodes && pageOpen && isNarrow() && !(history.state && history.state.page)) history.pushState({ page: true }, "");
     if (chat) { refreshChat(); if (peer) loadThread(); }
     if (nodes) refreshNodes();
   }
@@ -481,15 +599,15 @@
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   // Ein Listeneintrag: Kürzel, Name mit zweiter Zeile, rechts Zeit und Zähler. Alles als Text, nie als HTML.
-  function item(hash, name, sub, when, unread) {
+  function item(hash, name, sub, when, unread, pick, on) {
     var title = name || hash.slice(0, 8) + "…";
-    var b = el("button", "item" + (hash === peer ? " on" : ""));
+    var b = el("button", "item" + ((pick ? on : hash === peer) ? " on" : ""));
     b.appendChild(el("span", "av", title.replace(/[^0-9A-Za-zÄÖÜäöüß]/g, "").slice(0, 2).toUpperCase() || "?"));
     var mid = el("span", "mid"); mid.appendChild(el("span", "name", title)); mid.appendChild(el("span", "sub", sub)); b.appendChild(mid);
     var right = el("span", "when", when);
     if (unread) { right.appendChild(el("br")); right.appendChild(el("span", "unread", String(unread))); }
     b.appendChild(right);
-    b.onclick = function () { openChat(hash); };
+    b.onclick = pick || function () { openChat(hash); };
     return b;
   }
 
@@ -585,7 +703,16 @@
     refreshChat();
   }
   $("cback").onclick = function () { if (history.state && history.state.thread) history.back(); else closeThread(); };
-  window.addEventListener("popstate", function () { if (peer) closeThread(); });
+  window.addEventListener("popstate", function () {
+    var c = document.body.classList;
+    if ($("review").open) $("review").close();
+    if (c.contains("innode")) closeNode();
+    else if (c.contains("inpage")) {
+      var p = hist[hist.length - 1];
+      if (p) { history.pushState({ page: true }, ""); load(p.node, p.path, null, "back"); } else closePage();
+    }
+    else if (c.contains("inthread")) closeThread();
+  });
   $("newchat").onclick = function () { $("newbox").hidden = !$("newbox").hidden; if (!$("newbox").hidden) $("newpeer").focus(); };
 
   function sendText(text, done) {
@@ -631,7 +758,8 @@
   refreshChat();
 
   // ---------- Node-Verwaltung (Provisioning) ----------
-  var N = { dest: "", ident: "", schema: [], values: {}, drafts: {}, ns: null, mode: "manage" };
+  var N = { dest: "", ident: "", schema: [], values: {}, drafts: {}, ns: null, mode: "manage",
+            open: false, list: [], connecting: "", busy: false, review: null };
 
   // Namespaces, die immer unter "Verwalten" erscheinen (Konfiguration, Allow-Liste, Transport …)
   var MANAGE_FORCE = [100, 101, 1, 2];
@@ -688,17 +816,58 @@
 
   function setMode(m) {
     N.mode = m;
-    Array.prototype.forEach.call($("nmode").querySelectorAll("button[data-m]"), function (b) {
-      b.className = b.getAttribute("data-m") === m ? "on" : "";
-    });
-    $("nstatrefresh").hidden = m !== "status";
-    renderNs();
+    showNodeUI();
+    if (m === "log") $("nlog").scrollTop = $("nlog").scrollHeight;
   }
   Array.prototype.forEach.call($("nmode").querySelectorAll("button[data-m]"), function (b) {
     b.onclick = function () { setMode(b.getAttribute("data-m")); };
   });
+
+  function entry(dest) { return N.list.filter(function (n) { return n.hash === dest; })[0]; }
+  function nodeName(dest) { var n = entry(dest); return (n && n.name) || dest.slice(0, 8) + "…"; }
+
+  // Was im Detailbereich zu sehen ist, folgt allein aus N (gewählter Node, Reiter, geladenes Schema)
+  function showNodeUI() {
+    var connected = N.schema.length > 0, log = N.mode === "log";
+    $("nempty").hidden = !!N.dest; $("ndetail").hidden = !N.dest;
+    Array.prototype.forEach.call($("nmode").querySelectorAll("button[data-m]"), function (b) {
+      b.className = b.getAttribute("data-m") === N.mode ? "on" : "";
+    });
+    $("noffline").hidden = log || connected;
+    $("nreconnect").disabled = !!N.connecting && N.connecting === N.dest;
+    $("pstat").hidden = !connected || N.mode !== "status";
+    $("pmanage").hidden = !connected || N.mode !== "manage";
+    $("plog").hidden = !log;
+    if (N.dest) {
+      $("nname").textContent = nodeName(N.dest);
+      $("nsub").textContent = N.connecting === N.dest ? "verbinde …" : connected && N.at ? "Stand " + N.at.toLocaleTimeString("de-DE") : "nicht verbunden";
+    }
+    updateBar();
+  }
+
+  function selectNode(dest) {
+    if (dest !== N.dest) {
+      // Nichts vom vorherigen Node darf stehen bleiben, sonst landen dessen Änderungen beim neuen
+      N.dest = dest; N.schema = []; N.values = {}; N.drafts = {}; N.ns = null; N.at = null;
+      $("nfields").innerHTML = ""; $("nstat").innerHTML = ""; $("nsnav").innerHTML = ""; $("ninfo").textContent = "";
+      $("nbanner").hidden = true; nstatus("");
+    }
+    N.open = true;
+    document.body.classList.add("innode");
+    if (isNarrow() && !(history.state && history.state.node)) history.pushState({ node: true }, "");
+    showNodeUI(); drawNodeList();
+    if (!N.schema.length && N.connecting !== dest) connectNode(false);
+  }
+
+  function closeNode() {
+    N.open = false; menuClose();
+    document.body.classList.remove("innode");
+    refreshNodes();
+  }
+  $("nback").onclick = function () { if (history.state && history.state.node) history.back(); else closeNode(); };
+
   $("nstatrefresh").onclick = function () {
-    nstatus("Aktualisiere Status …"); reloadState().then(function () { nstatus("Status aktualisiert."); });
+    nstatus("Aktualisiere Status …"); reloadState(true).then(function (ok) { if (ok) nstatus("Status aktualisiert."); });
   };
 
   $("ndisc").onclick = function () {
@@ -708,6 +877,30 @@
     }).catch(function (e) { nstatus("Fehler: " + e, true); });
   };
 
+  $("nrename").onclick = function () {
+    var n = entry(N.dest) || {};
+    var nm = prompt("Name für diesen Node (leer = keiner):", n.auto ? "" : (n.name || ""));
+    if (nm !== null) api("/api/node/rename", { dest: N.dest, name: nm }).then(function (r) {
+      if (!r.ok) { nstatus(r.error, true); return; }
+      refreshNodes();
+    });
+  };
+
+  $("nforget").onclick = function () {
+    var dest = N.dest;
+    if (!confirm("Eintrag '" + nodeName(dest) + "' aus der Liste entfernen?\n\nDer Node selbst wird nicht verändert. " +
+        "Er taucht wieder auf, sobald er sich erneut ankündigt oder du ihn öffnest.")) return;
+    api("/api/node/forget", { dest: dest }).then(function (r) {
+      if (!r.ok) { nstatus(r.error, true); return; }
+      if (N.dest === dest) {
+        N.dest = ""; N.schema = [];
+        if (history.state && history.state.node) history.back(); else closeNode();
+        showNodeUI();
+      }
+      refreshNodes();
+    });
+  };
+
   function rootOf(id, byId) {
     var seen = {}, n = byId[id];
     while (n && n.parent && byId[n.parent] && !seen[n.id]) { seen[n.id] = 1; n = byId[n.parent]; }
@@ -715,7 +908,7 @@
   }
 
   function renderStatus() {
-    var box = $("nfields"); box.innerHTML = "";
+    var box = $("nstat"); box.innerHTML = "";
     if (N.at) {
       var st = document.createElement("div"); st.className = "sstamp";
       st.textContent = "Stand " + N.at.toLocaleTimeString("de-DE") + " – „Aktualisieren“ holt neue Werte vom Node";
@@ -761,38 +954,24 @@
 
   function nstatus(msg, isErr) { var el = $("nstatus"); el.textContent = msg || ""; el.className = isErr ? "err" : ""; }
 
+  function drawNodeList() {
+    var box = $("mnodes"); box.innerHTML = "";
+    N.list.forEach(function (n) {
+      var on = n.hash === N.dest;
+      var sub = on && N.schema.length ? "verbunden" : n.last ? "zuletzt " + fmtAge(n.last) : n.hash.slice(0, 16) + "…";
+      var b = item(n.hash, n.name, sub, "", 0, function () { selectNode(n.hash); }, on);
+      b.oncontextmenu = function (e) { e.preventDefault(); selectNode(n.hash); $("nrename").onclick(); };
+      box.appendChild(b);
+    });
+    if (!N.list.length) box.textContent = "noch keine Nodes – mit „Hinzufügen“ einen Hash eingeben";
+  }
+
   function refreshNodes() {
     api("/api/node").then(function (s) {
       if (!s.ok) { $("tab-nodes").hidden = true; return; }
       $("tab-nodes").hidden = false;
-      var box = $("mnodes"); box.innerHTML = "";
-      s.nodes.forEach(function (n) {
-        var row = document.createElement("div"); row.className = "nrow";
-        var b = document.createElement("button"); b.className = "node";
-        b.textContent = n.name || "(ohne Name)";
-        if (n.src === "node") b.title = "Name, den der Node selbst meldet (Rechtsklick = eigenen Namen vergeben)";
-        var small = document.createElement("small"); small.textContent = n.hash.slice(0, 16) + "…";
-        b.appendChild(small);
-        b.onclick = function () { $("ndest").value = n.hash; connectNode(); };
-        var x = document.createElement("button"); x.className = "nodex"; x.textContent = "×";
-        x.title = "Eintrag aus der Liste entfernen (der Node bleibt unverändert, gespeicherte Schemas bleiben erhalten)";
-        x.onclick = function () {
-          if (!confirm("Eintrag '" + (n.name || n.hash.slice(0, 16)) + "' aus der Liste entfernen?\n\nDer Node selbst wird nicht verändert. " +
-              "Er taucht wieder auf, sobald er sich erneut ankündigt oder du ihn öffnest.")) return;
-          api("/api/node/forget", { dest: n.hash }).then(function (r) {
-            if (!r.ok) { nstatus(r.error, true); return; }
-            refreshNodes();
-          });
-        };
-        b.oncontextmenu = function (e) {
-          e.preventDefault();
-          var nm = prompt("Name für diesen Node (leer = keiner):", n.auto ? "" : (n.name || ""));
-          if (nm !== null) api("/api/node/rename", { dest: n.hash, name: nm }).then(refreshNodes);
-        };
-        row.appendChild(b); row.appendChild(x);
-        box.appendChild(row);
-      });
-      if (!s.nodes.length) box.textContent = "noch keine verwaltet (Rechtsklick = umbenennen)";
+      N.list = s.nodes;
+      drawNodeList(); showNodeUI();
     }).catch(function () {});
     api("/api/state").then(function (s) {
       N.ids = s.identities;
@@ -805,8 +984,11 @@
     });
   }
 
-  function nreq(action, extra) {
-    var body = { dest: N.dest, identity: N.ident };
+  // tgt hält Ziel und Identity fest: mehrstufige Abläufe bleiben beim selben Node, auch wenn man inzwischen woanders ist
+  function target() { return { dest: N.dest, identity: N.ident }; }
+  function nreq(action, extra, tgt) {
+    tgt = tgt || target();
+    var body = { dest: tgt.dest, identity: tgt.identity };
     for (var k in (extra || {})) body[k] = extra[k];
     return api("/api/node/" + action, body);
   }
@@ -840,73 +1022,83 @@
   }
 
   function connectNode(refresh, fetchSchema) {
-    var dest = $("ndest").value.trim().toLowerCase();
-    if (!HASH.test(dest)) { nstatus("Hash muss aus 32 Hex-Zeichen bestehen.", true); return; }
+    var dest = N.dest;
+    if (!dest) return;
+    if (N.connecting === dest) { nstatus("Verbindungsaufbau läuft schon …"); return; }
     if (refresh && !confirm("Schema neu über Funk holen?\nDas überträgt viele Pakete und hat schon Nodes zum Hängen gebracht " +
         "(bei einzelnen Nodes beobachtet). Nur wenn der Node erreichbar ist und du ihn notfalls zurücksetzen kannst.")) return;
-    N.dest = dest; N.ident = $("nident").value;
+    N.ident = $("nident").value; N.connecting = dest;
+    var tgt = target();
     nstatus("Verbinde … (Pfad, Link, Zustand – über LoRa kann das dauern)");
-    $("nconnect").disabled = true;
+    showNodeUI();
+    function free() { if (N.connecting === dest) N.connecting = ""; showNodeUI(); }
     var go = refresh
-      ? nreq("schema", { refresh: true, confirm: true }).then(function (r) { return r.ok ? nreq("overview", { fetch_schema: true }) : r; })
-      : nreq("overview", fetchSchema ? { fetch_schema: true } : {});
+      ? nreq("schema", { refresh: true, confirm: true }, tgt).then(function (r) { return r.ok ? nreq("overview", { fetch_schema: true }, tgt) : r; })
+      : nreq("overview", fetchSchema ? { fetch_schema: true } : {}, tgt);
     go.then(function (r) {
-      $("nconnect").disabled = false;
+      free();
+      if (N.dest !== dest) return;  // inzwischen ein anderer Node gewählt
       if (!r.ok && r.need_schema) { needSchema(r); return; }
       if (!r.ok) { nstatus(r.error, true); return; }
       N.schema = r.schema; N.values = r.values; N.drafts = r.drafts; N.at = new Date();
-      if (window.matchMedia && window.matchMedia("(max-width:700px)").matches) $("nstatus").scrollIntoView(true);   // Handy: zur Verwaltung springen
       if (!N.ns || !N.schema.some(function (n) { return n.id === N.ns; })) N.ns = N.schema.length ? N.schema[0].id : null;
       $("nbanner").hidden = !r.info.needs_reboot;
       $("ninfo").textContent = "Firmware " + r.info.firmware + " · Schema v" + r.info.schema_version + " · " + dest + " · " + cacheText(r.cache);
       nstatus("Verbunden.");
       renderNs(); refreshNodes();
-    }).catch(function (e) { $("nconnect").disabled = false; nstatus("Fehler: " + e, true); });
+    }).catch(function (e) { free(); if (N.dest === dest) nstatus("Fehler: " + e, true); });
   }
 
   function pingNode() {
-    var dest = $("ndest").value.trim().toLowerCase();
-    if (!HASH.test(dest)) { nstatus("Hash muss aus 32 Hex-Zeichen bestehen.", true); return; }
-    N.dest = dest; N.ident = $("nident").value;
+    var dest = N.dest;
+    if (!dest) return;
+    N.ident = $("nident").value;
     nstatus("Teste … (Link und GetInfo, sonst nichts)");
     $("nping").disabled = true;
     nreq("ping").then(function (r) {
       $("nping").disabled = false;
+      if (N.dest !== dest) return;
       if (!r.ok) { nstatus(r.error, true); return; }
       nstatus("Node antwortet: Firmware " + r.info.firmware + " · Schema-Hash " + r.info.schema_hash +
         (r.rtt != null ? " · Link-RTT " + r.rtt + " s" : "") + (r.hops != null ? " · " + r.hops + " Hops" : "") +
         " · gesamt " + r.seconds + " s · " + cacheText(r.cache));
-    }).catch(function (e) { $("nping").disabled = false; nstatus("Fehler: " + e, true); });
+    }).catch(function (e) { $("nping").disabled = false; if (N.dest === dest) nstatus("Fehler: " + e, true); });
   }
 
-  function reloadState() {
-    return nreq("state").then(function (r) {
-      if (!r.ok) { nstatus(r.error, true); return; }
+  // keep: ungespeicherte Eingaben im Formular stehen lassen
+  function reloadState(keep, tgt) {
+    tgt = tgt || target();
+    return nreq("state", {}, tgt).then(function (r) {
+      if (N.dest !== tgt.dest) return false;
+      if (!r.ok) { nstatus(r.error, true); return false; }
       for (var k in r.values) N.values[k] = r.values[k];
-      N.drafts = r.drafts; N.at = new Date(); renderNs();
+      N.drafts = r.drafts; N.at = new Date();
+      if (keep && edits().length) { renderStatus(); showNodeUI(); } else renderNs();
+      return true;
     });
   }
 
   function curNs() { return N.schema.filter(function (n) { return n.id === N.ns; })[0]; }
 
-  function renderNs() {
+  function renderNs() { renderStatus(); renderForm(); showNodeUI(); }
+
+  function renderForm() {
     var nav = $("nsnav"); nav.innerHTML = "";
-    $("nmode").hidden = !N.schema.length;
-    var statusMode = N.mode === "status";
-    $("nbar").hidden = statusMode || !N.schema.length;
-    nav.hidden = statusMode;
-    if (statusMode) { renderStatus(); return; }
     var mng = N.schema.filter(isManage);
     if (mng.length && !mng.some(function (n) { return n.id === N.ns; })) N.ns = mng[0].id;
     mng.forEach(function (n) {
       var b = document.createElement("button"); b.textContent = n.name;
       b.className = n.id === N.ns ? "on" : "";
       var d = N.drafts[n.id]; if (d && Object.keys(d).length) b.textContent += " *";
-      b.onclick = function () { N.ns = n.id; renderNs(); };
+      b.onclick = function () {
+        if (n.id === N.ns) return;
+        if (edits().length && !confirm("Die nicht gespeicherten Änderungen in '" + curNs().name + "' verwerfen?")) return;
+        N.ns = n.id; renderForm();
+      };
       nav.appendChild(b);
     });
     var box = $("nfields"); box.innerHTML = "";
-    var ns = curNs(); if (!ns) return;
+    var ns = curNs(); if (!ns || !mng.length) { box.textContent = "Keine einstellbaren Namespaces."; updateBar(); return; }
     var tbl = document.createElement("table"); tbl.className = "fields";
     var vals = N.values[ns.id] || {}, drs = N.drafts[ns.id] || {};
     ns.fields.forEach(function (f) {
@@ -970,8 +1162,9 @@
           if (prompt("'" + f.name + "' löscht die Provisionierung des Nodes, auch die Allow-Liste. Danach ist er nicht mehr aus der Ferne verwaltbar.\nZur Bestätigung 'LÖSCHEN' eingeben:") !== "LÖSCHEN") return;
         } else if (!confirm("'" + f.name + "' ausführen?")) return;
         var ch = {}; ch[ns.id] = {}; ch[ns.id][f.id] = null;
-        nreq("set", { changes: ch }).then(function (r) { return r.ok ? nreq("commit", { ns: [ns.id] }) : r; })
-          .then(function (r) { nstatus(r.ok ? "Ausgeführt." : r.error, !r.ok); if (r.ok && r.needs_reboot) $("nbanner").hidden = false; });
+        var tgt = target();
+        nreq("set", { changes: ch }, tgt).then(function (r) { return r.ok ? nreq("commit", { ns: [ns.id] }, tgt) : r; })
+          .then(function (r) { if (N.dest !== tgt.dest) return; nstatus(r.ok ? "Ausgeführt." : r.error, !r.ok); if (r.ok && r.needs_reboot) $("nbanner").hidden = false; });
       };
       return el;
     }
@@ -1023,14 +1216,32 @@
     return { changes: ch, reboot: reboot };
   }
 
+  function edits() {
+    return Array.prototype.filter.call($("nfields").querySelectorAll("[data-f]"), function (el) { return !!elValue(el); });
+  }
+
   function updateDirty() {
-    var n = 0;
     Array.prototype.forEach.call($("nfields").querySelectorAll("[data-f]"), function (el) {
-      var chg = !!elValue(el), tr = el.closest ? el.closest("tr") : null;
-      if (tr) tr.className = (tr.className.replace(/\bchg\b/g, "").trim() + (chg ? " chg" : "")).trim();
-      if (chg) n++;
+      var chg = !!elValue(el), tr = el.closest("tr");
+      if (tr) tr.classList.toggle("chg", chg);
     });
-    $("nsave").textContent = n ? "Als Entwurf speichern (" + n + ")" : "Als Entwurf speichern";
+    updateBar();
+  }
+
+  // Feld-IDs des aktuellen Namespace, die noch nicht aktiv sind: Eingaben im Formular und Entwürfe auf dem Node
+  function pendingIds() {
+    var ns = curNs(); if (!ns) return [];
+    var ids = {};
+    Object.keys(N.drafts[ns.id] || {}).forEach(function (k) { ids[k] = 1; });
+    edits().forEach(function (el) { ids[el.getAttribute("data-f")] = 1; });
+    return Object.keys(ids);
+  }
+
+  function updateBar() {
+    var n = N.schema.length && N.mode === "manage" ? pendingIds().length : 0;
+    $("nbar").hidden = !n;
+    $("npending").textContent = n + (n === 1 ? " Änderung" : " Änderungen") + " noch nicht übernommen";
+    $("napply").disabled = $("ndiscard").disabled = N.busy;
   }
   $("nfields").addEventListener("input", updateDirty);
   $("nfields").addEventListener("change", updateDirty);
@@ -1055,7 +1266,7 @@
           msgs.push("'" + f.name + "' wird ausgeschaltet. Nach Commit und Neustart ist der Node nicht mehr aus der Ferne verwaltbar.");
       });
     });
-    return msgs.length ? msgs.join("\n\n") + "\n\nTrotzdem als Entwurf speichern?" : "";
+    return msgs.length ? msgs.join("\n\n") + "\n\nTrotzdem fortfahren?" : "";
   }
 
   function done(r, okMsg) {
@@ -1063,56 +1274,119 @@
     nstatus(okMsg); return true;
   }
 
-  $("nconnect").onclick = function () { connectNode(false); };
+  $("nadd").onclick = function () { $("naddbox").hidden = !$("naddbox").hidden; if (!$("naddbox").hidden) $("ndest").focus(); };
+  $("nconnect").onclick = function () {
+    var v = $("ndest").value.trim().toLowerCase();
+    if (!HASH.test(v)) { alert("Hash muss aus 32 Hex-Zeichen bestehen."); return; }
+    $("naddbox").hidden = true; $("ndest").value = "";
+    selectNode(v);
+  };
+  $("ndest").onkeydown = function (e) { if (e.key === "Enter") $("nconnect").onclick(); };
+  $("nreconnect").onclick = $("nreconnect2").onclick = function () { connectNode(false); };
   $("nrefresh").onclick = function () { connectNode(true); };
   $("nping").onclick = pingNode;
-  $("ndest").onkeydown = function (e) { if (e.key === "Enter") connectNode(false); };
-  $("nsave").onclick = function () {
-    var c = collectChanges();
-    if (!Object.keys(c.changes).length) { nstatus("Keine Änderungen."); return; }
-    var lock = lockoutWarning(c.changes);
-    if (lock && !confirm(lock)) return;
-    nstatus("Speichere Entwurf …");
-    nreq("set", { changes: c.changes }).then(function (r) {
-      if (!done(r, "Entwurf gespeichert (" + r.applied + " Feld/er) – noch nicht aktiv, dazu Commit.")) return;
-      if (r.field_errors && r.field_errors.length) nstatus("Teilweise abgelehnt: " + r.field_errors.map(function (e) { return e.ns + "/" + e.field + " " + e.error; }).join(", "), true);
-      return reloadState();
-    });
-  };
-  $("ncommit").onclick = function () {
+
+  function showValue(ns, f, v) {
+    if (f.flags.indexOf("secret") >= 0) return "(geheim)";
+    if (f.type === "bool" || f.type === "enum") return fmtValue(ns, f, v).text;
+    if (Array.isArray(v)) return v.length ? v.join(", ") : "(leer)";
+    return v === null || v === undefined || v === "" ? "(leer)" : String(v);
+  }
+
+  // Prüfen: zeigt, was übernommen würde. Gesendet wird erst nach der Wahl im Dialog.
+  $("napply").onclick = function () {
     var ns = curNs(); if (!ns) return;
-    var d = N.drafts[ns.id] || {};
-    var risky = ns.fields.some(function (f) { return f.flags.indexOf("reboot_required") >= 0 && Object.prototype.hasOwnProperty.call(d, f.id); });
-    if (risky && !confirm("Dieser Entwurf enthält Felder, die einen Neustart brauchen (Funkparameter, Interface-Modi …).\nFalsche Werte machen einen entfernten Node unerreichbar. Wirklich committen?")) return;
-    nstatus("Commit …");
-    nreq("commit", { ns: [ns.id] }).then(function (r) {
-      if (!done(r, "Committet (" + r.applied + ").")) return;
-      if (r.needs_reboot) $("nbanner").hidden = false;
-      return reloadState();
+    var c = collectChanges(), ids = pendingIds();
+    if (!ids.length) { nstatus("Keine Änderungen."); return; }
+    var mine = c.changes[ns.id] || {}, drs = N.drafts[ns.id] || {};
+    var box = $("rlist"); box.innerHTML = "";
+    var reboot = false;
+    ids.forEach(function (id) {
+      var f = fieldOf(ns.id, id); if (!f) return;
+      var isNew = Object.prototype.hasOwnProperty.call(mine, id);
+      var row = el("div"); var head = el("b", "", f.name);
+      if (f.flags.indexOf("reboot_required") >= 0) { reboot = true; head.appendChild(el("span", "badge warn", "↻ reboot")); }
+      if (DANGER.test(f.name)) head.appendChild(el("span", "badge warn", "⚠ Zugriff"));
+      row.appendChild(head);
+      var old = (N.values[ns.id] || {})[id];
+      var was = f.flags.indexOf("secret") < 0 && old !== undefined ? "bisher: " + showValue(ns, f, old) + "  →  " : "";
+      row.appendChild(document.createTextNode(was + "neu: " + showValue(ns, f, isNew ? mine[id] : drs[id]) + (isNew ? "" : "  (Entwurf auf dem Node)")));
+      box.appendChild(row);
     });
+    $("rnote").textContent = "Node " + nodeName(N.dest) + ", Bereich " + ns.name + ". „Übernehmen“ sendet die Werte und aktiviert sie (Commit)." +
+      (reboot ? " Mindestens ein Wert wirkt erst nach einem Neustart." : "");
+    $("nsave").disabled = !Object.keys(c.changes).length;
+    N.review = { tgt: target(), ns: ns, changes: c.changes, ids: ids };
+    $("review").showModal();
   };
+  $("ncancel").onclick = function () { $("review").close(); };
+
+  function send(commit) {
+    var rv = N.review; $("review").close();
+    if (!rv || N.busy || rv.tgt.dest !== N.dest) return;
+    var changed = Object.keys(rv.changes).length > 0;
+    var lock = changed && lockoutWarning(rv.changes);
+    if (lock && !confirm(lock)) return;
+    var risky = rv.ids.some(function (id) { var f = fieldOf(rv.ns.id, id); return f && f.flags.indexOf("reboot_required") >= 0; });
+    if (commit && risky && !confirm("Diese Änderung enthält Felder, die einen Neustart brauchen (Funkparameter, Interface-Modi …).\nFalsche Werte machen einen entfernten Node unerreichbar. Wirklich übernehmen?")) return;
+    N.busy = true; updateBar();
+    function here() { return N.dest === rv.tgt.dest; }
+    function say(msg, isErr) { if (here()) nstatus(msg, isErr); }
+    function free() { N.busy = false; updateBar(); }
+    var saved = !changed ? Promise.resolve(true) : (say("Speichere Entwurf …"), nreq("set", { changes: rv.changes }, rv.tgt).then(function (r) {
+      if (!r.ok) { say(r.error, true); return false; }
+      if (r.field_errors && r.field_errors.length) {
+        var msg = "Teilweise abgelehnt, nichts übernommen: " + r.field_errors.map(function (e) { return e.ns + "/" + e.field + " " + e.error; }).join(", ");
+        return reloadState(false, rv.tgt).then(function () { say(msg, true); return false; });
+      }
+      if (!commit) return reloadState(false, rv.tgt).then(function () { say("Entwurf gespeichert (" + r.applied + " Feld/er) – noch nicht aktiv."); return false; });
+      return true;
+    }));
+    saved.then(function (ok) {
+      if (!ok || !commit) return;
+      say("Übernehme …");
+      return nreq("commit", { ns: [rv.ns.id] }, rv.tgt).then(function (r) {
+        if (!r.ok) { return reloadState(false, rv.tgt).then(function () { say(r.error, true); }); }
+        if (r.needs_reboot && here()) $("nbanner").hidden = false;
+        return reloadState(false, rv.tgt).then(function (fresh) { if (fresh) say("Übernommen (" + r.applied + ")."); });
+      });
+    }).then(free, function (e) { free(); say("Fehler: " + e, true); });
+  }
+  $("nsave").onclick = function () { send(false); };
+  $("ncommit").onclick = function () { send(true); };
+
   $("ndiscard").onclick = function () {
     var ns = curNs(); if (!ns) return;
-    nreq("discard", { ns: [ns.id] }).then(function (r) { if (done(r, "Entwurf verworfen.")) return reloadState(); });
+    if (!Object.keys(N.drafts[ns.id] || {}).length) { renderForm(); nstatus("Eingaben verworfen."); return; }
+    if (!confirm("Entwurf in '" + ns.name + "' verwerfen?")) return;
+    var tgt = target();
+    nreq("discard", { ns: [ns.id] }, tgt).then(function (r) { if (N.dest === tgt.dest && done(r, "Entwurf verworfen.")) return reloadState(false, tgt); });
   };
-  $("nreboot").onclick = function () {
-    if (!confirm("Node neu starten? Der Link bricht ab.")) return;
-    nreq("reboot").then(function (r) {
+  $("nreboot").onclick = $("nbreboot").onclick = function () {
+    if (!confirm("Node '" + nodeName(N.dest) + "' neu starten? Der Link bricht ab.")) return;
+    N.ident = $("nident").value;
+    var tgt = target();
+    nreq("reboot", {}, tgt).then(function (r) {
+      if (N.dest !== tgt.dest) return;
       if (done(r, r.acked ? "Neustart bestätigt – in ca. 30 s neu verbinden."
                           : "Neustart gesendet, nicht bestätigt (der Node antwortet dabei nicht) – in ca. 30 s neu verbinden. Kommt er nicht wieder, Identity und Allow-Liste prüfen.")) $("nbanner").hidden = true;
     });
   };
   $("nreset").onclick = function () {
-    if (prompt("WERKSRESET löscht die Konfiguration des Nodes. Zur Bestätigung 'RESET' eingeben:") !== "RESET") return;
-    nreq("factory_reset", { confirm: true }).then(function (r) { if (done(r, "Werksreset ausgeführt – Neustart nötig.")) $("nbanner").hidden = false; });
+    if (prompt("WERKSRESET löscht die Konfiguration von '" + nodeName(N.dest) + "'. Zur Bestätigung 'RESET' eingeben:") !== "RESET") return;
+    N.ident = $("nident").value;
+    var tgt = target();
+    nreq("factory_reset", { confirm: true }, tgt).then(function (r) { if (N.dest === tgt.dest && done(r, "Werksreset ausgeführt – Neustart nötig.")) $("nbanner").hidden = false; });
   };
+  // Andere Identity gewählt: gilt ab der nächsten Anfrage
+  $("nident").onchange = function () { N.ident = $("nident").value; };
   refreshNodes();
 
   // Protokoll: dieselben Zeilen wie im Terminal (Link-Aufbau, Anfragen, Wiederholungen, Fehler)
-  var logLast = 0, logOn = true;
+  var logLast = 0;
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function pollLog() {
-    if (!logOn || document.hidden || $("tab-nodes").className.indexOf("on") < 0) return;
+    if (document.hidden || $("tab-nodes").className.indexOf("on") < 0) return;
     api("/api/node/log?since=" + logLast).then(function (r) {
       if (!r.ok) return;
       if (r.last < logLast) { logLast = 0; $("nlog").textContent = ""; }  // App neu gestartet
@@ -1129,12 +1403,10 @@
       if (!r.events.length) logLast = Math.max(logLast, r.last);
     }).catch(function () {});
   }
-  $("nlogtoggle").onclick = function () {
-    logOn = !logOn; $("nlog").hidden = !logOn; $("nlogtoggle").textContent = logOn ? "ausblenden" : "einblenden";
-  };
   $("nlogclear").onclick = function () { $("nlog").textContent = ""; };
   setInterval(pollLog, 1500);
 
+  showTab("browser");
   refresh();
   setInterval(function () { refresh(); }, 15000);
 })();
